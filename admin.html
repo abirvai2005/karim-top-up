@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-800 p-6">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl text-white font-bold">Admin Panel</h1>
+            <a href="index.html" class="bg-blue-500 text-white px-4 py-2 rounded">Go to Website</a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 mb-8">
+            <div class="bg-white p-4 rounded shadow">
+                <h3>Total Users</h3>
+                <p class="text-2xl font-bold" id="totalUsers">0</p>
+            </div>
+            <div class="bg-white p-4 rounded shadow">
+                <h3>Total Orders</h3>
+                <p class="text-2xl font-bold" id="totalOrders">0</p>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded shadow mb-8">
+            <h2 class="text-xl font-bold mb-4">Add New Game</h2>
+            <div class="grid gap-4">
+                <input type="text" id="gName" placeholder="Game Name" class="border p-2 w-full">
+                <select id="gType" class="border p-2 w-full">
+                    <option value="uid">UID Top Up</option>
+                    <option value="voucher">Voucher Code</option>
+                </select>
+                <input type="text" id="gImg" placeholder="Image URL (e.g., https://site.com/img.jpg)" class="border p-2 w-full">
+                <button onclick="addGame()" class="bg-green-600 text-white px-4 py-2 rounded font-bold">Add Game</button>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded shadow">
+            <h2 class="text-xl font-bold mb-4">Recent Orders</h2>
+            <div id="orderList" class="space-y-2 text-sm"></div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        // Load Stats
+        document.getElementById('totalUsers').innerText = db.getUsers().length;
+        document.getElementById('totalOrders').innerText = db.getOrders().length;
+
+        // Load Orders
+        const orders = db.getOrders();
+        document.getElementById('orderList').innerHTML = orders.map(o => `
+            <div class="border-b p-2 flex justify-between">
+                <span>${o.game} - ${o.pack} (${o.playerId})</span>
+                <span class="font-bold text-green-600">Completed</span>
+            </div>
+        `).join('');
+
+        function addGame() {
+            const name = document.getElementById('gName').value;
+            const type = document.getElementById('gType').value;
+            const image = document.getElementById('gImg').value;
+
+            if(name && image) {
+                db.addGame({ name, type, image });
+                alert("Game Added to User Panel!");
+                location.reload();
+            } else {
+                alert("Fill all fields");
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Karim Top Up</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen px-4">
+    <div class="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
+        <h2 class="text-2xl font-bold text-center text-blue-600 mb-6">Welcome Back</h2>
+        
+        <div class="flex border-b mb-4">
+            <button id="tabLogin" class="w-1/2 pb-2 border-b-2 border-blue-600 font-bold text-blue-600" onclick="toggleTab('login')">Login</button>
+            <button id="tabSignup" class="w-1/2 pb-2 text-gray-500" onclick="toggleTab('signup')">Sign Up</button>
+        </div>
+
+        <div id="loginForm" class="space-y-4">
+            <input type="email" id="lEmail" placeholder="Email" class="w-full border p-3 rounded-lg">
+            <input type="password" id="lPass" placeholder="Password" class="w-full border p-3 rounded-lg">
+            <button onclick="handleLogin()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold">Login</button>
+        </div>
+
+        <div id="signupForm" class="space-y-4 hidden">
+            <input type="text" id="sName" placeholder="Full Name" class="w-full border p-3 rounded-lg">
+            <input type="email" id="sEmail" placeholder="Email" class="w-full border p-3 rounded-lg">
+            <input type="password" id="sPass" placeholder="Password" class="w-full border p-3 rounded-lg">
+            <button onclick="handleSignup()" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold">Register</button>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <a href="index.html" class="text-sm text-gray-500">Skip to Home</a>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        function toggleTab(tab) {
+            if(tab === 'login') {
+                document.getElementById('loginForm').classList.remove('hidden');
+                document.getElementById('signupForm').classList.add('hidden');
+            } else {
+                document.getElementById('loginForm').classList.add('hidden');
+                document.getElementById('signupForm').classList.remove('hidden');
+            }
+        }
+
+        function handleSignup() {
+            const name = document.getElementById('sName').value;
+            const email = document.getElementById('sEmail').value;
+            const pass = document.getElementById('sPass').value;
+
+            if(name && email && pass) {
+                db.addUser({ name, email, pass, balance: 0 });
+                alert("Registration Successful! Please Login.");
+                toggleTab('login');
+            } else {
+                alert("Fill all fields");
+            }
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('lEmail').value;
+            const pass = document.getElementById('lPass').value;
+            
+            // Check Admin
+            const admin = JSON.parse(localStorage.getItem('kt_admin'));
+            if(email === admin.user && pass === admin.pass) {
+                window.location.href = "admin.html";
+                return;
+            }
+
+            // Check User
+            const users = db.getUsers();
+            const user = users.find(u => u.email === email && u.pass === pass);
+            
+            if(user) {
+                db.login(user);
+                window.location.href = "index.html";
+            } else {
+                alert("Invalid Credentials");
+            }
+        }
+    </script>
+</body>
+</html>

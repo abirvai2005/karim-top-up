@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 pb-24">
+    <div id="header-container"></div>
+
+    <div class="p-4" id="gameContent">
+        </div>
+
+    <div class="fixed bottom-0 w-full bg-white shadow-[0_-2px_10px_rgba(0,0,0,0.1)] flex justify-around py-3 z-50 text-gray-600">
+        <a href="index.html" class="flex flex-col items-center text-xs hover:text-blue-600"><i class="fa-solid fa-house text-xl mb-1"></i> Home</a>
+        <a href="addmoney.html" class="flex flex-col items-center text-xs hover:text-blue-600"><i class="fa-solid fa-circle-plus text-xl mb-1"></i> Add Money</a>
+        <a href="order.html" class="flex flex-col items-center text-xs hover:text-blue-600"><i class="fa-solid fa-list text-xl mb-1"></i> Orders</a>
+        <a href="profile.html" class="flex flex-col items-center text-xs hover:text-blue-600"><i class="fa-solid fa-user text-xl mb-1"></i> Profile</a>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        loadHeader();
+
+        // URL থেকে ID নেওয়া
+        const params = new URLSearchParams(window.location.search);
+        const gameId = params.get('id');
+        const games = db.getGames();
+        const game = games.find(g => g.id == gameId);
+
+        if(!game) {
+            document.getElementById('gameContent').innerHTML = "<p class='text-center mt-10 text-red-500'>Game not found!</p>";
+        } else {
+            // রিচার্জ প্যাক (ডেমো)
+            const packs = [
+                { name: "100 Diamonds", price: 85 },
+                { name: "300 Diamonds", price: 250 },
+                { name: "Weekly Membership", price: 160 },
+                { name: "Monthly Membership", price: 750 }
+            ];
+
+            let html = `
+            <div class="flex gap-4 items-center bg-white p-3 rounded-xl shadow mb-4">
+                <img src="${game.image}" class="w-20 h-20 rounded-lg object-cover">
+                <div>
+                    <h1 class="text-xl font-bold">${game.name}</h1>
+                    <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded">Instant Delivery</span>
+                </div>
+            </div>
+            
+            <div class="bg-white p-4 rounded-xl shadow mb-4">
+                <h3 class="font-bold mb-3">1. Select Recharge</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    ${packs.map((p, i) => `
+                    <label class="cursor-pointer">
+                        <input type="radio" name="pack" value="${i}" class="peer hidden" onchange="updateTotal(${p.price}, '${p.name}')">
+                        <div class="border peer-checked:border-blue-600 peer-checked:bg-blue-50 rounded-lg p-3 text-center transition">
+                            <div class="font-bold text-sm">${p.name}</div>
+                            <div class="text-blue-600 text-xs mt-1">৳${p.price}</div>
+                        </div>
+                    </label>
+                    `).join('')}
+                </div>
+            </div>
+
+            ${game.type === 'uid' ? `
+            <div class="bg-white p-4 rounded-xl shadow mb-4">
+                <h3 class="font-bold mb-3">2. Player ID</h3>
+                <input type="text" id="playerId" placeholder="Enter UID" class="w-full border rounded-lg p-3 bg-gray-50">
+            </div>` : ''}
+
+            <div class="fixed bottom-16 left-0 w-full bg-white p-4 shadow-top border-t flex justify-between items-center">
+                <div>
+                    <span class="text-gray-500 text-sm">Total:</span>
+                    <span class="font-bold text-xl text-blue-600">৳<span id="totalPrice">0</span></span>
+                </div>
+                <button onclick="buyNow()" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-bold shadow-lg active:scale-95 transition">Buy Now</button>
+            </div>
+            `;
+            document.getElementById('gameContent').innerHTML = html;
+        }
+
+        let selectedPrice = 0;
+        let selectedPackName = "";
+
+        function updateTotal(price, name) {
+            selectedPrice = price;
+            selectedPackName = name;
+            document.getElementById('totalPrice').innerText = price;
+        }
+
+        function buyNow() {
+            const user = db.getCurrentUser();
+            if(!user) {
+                alert("Please Login First!");
+                window.location.href = "login.html";
+                return;
+            }
+            if(selectedPrice === 0) {
+                alert("Please select a pack!");
+                return;
+            }
+            
+            if(parseFloat(user.balance) < selectedPrice) {
+                alert("Insufficient Balance! Please Add Money.");
+                window.location.href = "addmoney.html";
+                return;
+            }
+
+            // অর্ডার সম্পন্ন করা
+            const playerId = document.getElementById('playerId') ? document.getElementById('playerId').value : 'N/A';
+            if(game.type === 'uid' && !playerId) {
+                alert("Enter Player ID");
+                return;
+            }
+
+            db.updateBalance(-selectedPrice);
+            
+            const order = {
+                id: Math.floor(Math.random() * 100000),
+                game: game.name,
+                pack: selectedPackName,
+                price: selectedPrice,
+                playerId: playerId,
+                status: "Pending", // অটো অ্যাডমিন অ্যাপ্রুভালের জন্য
+                date: new Date().toLocaleString()
+            };
+            db.addOrder(order);
+
+            alert("Order Successful!");
+            window.location.href = "order.html";
+        }
+    </script>
+</body>
+</html>

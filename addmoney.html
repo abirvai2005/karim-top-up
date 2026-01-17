@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Money</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100">
+    <div id="header-container"></div>
+    <div class="p-4 max-w-md mx-auto mt-10">
+        <div class="bg-white p-6 rounded-xl shadow-lg text-center">
+            <h2 class="text-xl font-bold mb-4">Add Money to Wallet</h2>
+            <input type="number" id="amount" placeholder="Amount (৳)" class="w-full border p-3 rounded-lg mb-4 text-center text-xl">
+            
+            <div class="bg-yellow-100 p-3 rounded text-sm text-yellow-800 mb-4">
+                <p>Send money to Bkash: <strong>017XXXXXXXX</strong></p>
+                <p>Then enter amount and click Add.</p>
+            </div>
+
+            <button onclick="addMoney()" class="w-full bg-blue-600 text-white py-3 rounded-lg font-bold">Add Money Now</button>
+        </div>
+    </div>
+    <script src="js/script.js"></script>
+    <script>
+        loadHeader();
+        function addMoney() {
+            const amount = document.getElementById('amount').value;
+            if(amount > 0) {
+                db.updateBalance(amount);
+                alert("Money Added Successfully! (Simulation)");
+                window.location.href = "index.html";
+            }
+        }
+    </script>
+</body>
+</html>
